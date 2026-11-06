@@ -2,7 +2,7 @@
 
 export const site = {
   name: 'Lachie Sexton',
-  email: 'lachie@lachiesexton.example', // replace with your real address
+  email: 'lachiesexton@gmail.com', 
   year: 2026,
 }
 

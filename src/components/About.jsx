@@ -1,8 +1,16 @@
+import portrait from '../assets/portrait.jpg'
+
 export default function About() {
   return (
     <section id="about">
       <div className="about">
-        <div className="portrait" aria-hidden="true">LS</div>
+        <img
+          className="portrait"
+          src={portrait}
+          alt="A golden retriever resting its head on a lap"
+          width="540"
+          height="568"
+        />
         <div>
           <h2>Just me, on purpose.</h2>
           <p>

@@ -2,7 +2,7 @@ import { services } from '../content.js'
 
 export default function Services() {
   return (
-    <section id="services">
+    <section id="services" className="services-sec">
       <div className="intro">
         <h2>Hands-on help, from first workshop to go-live.</h2>
         <p>
