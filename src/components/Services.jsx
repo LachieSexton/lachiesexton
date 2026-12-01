@@ -4,10 +4,10 @@ export default function Services() {
   return (
     <section id="services" className="services-sec">
       <div className="intro">
-        <h2>Hands-on help, from first workshop to go-live.</h2>
+        <h2>What I work on.</h2>
         <p>
-          You work directly with the person doing the build. No hand-offs, no junior team learning
-          on your instance.
+          Day to day I design, build and look after ServiceNow for the people who rely on it.
+          These are the parts of the platform I spend most of my time in.
         </p>
       </div>
       <div className="services">

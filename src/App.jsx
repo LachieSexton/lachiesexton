@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import Entrance from './components/Entrance.jsx'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
+import Certifications from './components/Certifications.jsx'
 import Services from './components/Services.jsx'
-import Journey from './components/Journey.jsx'
 import Lifecycle from './components/Lifecycle.jsx'
 import Approach from './components/Approach.jsx'
 import About from './components/About.jsx'
@@ -47,9 +47,9 @@ export default function App() {
 
         <main id="top" tabIndex={-1} ref={mainRef}>
           <Hero />
+          <Certifications />
           <div className="wrap">
             <Services />
-            <Journey />
           </div>
         </main>
 

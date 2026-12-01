@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer>
       <span>© {site.year} {site.name}</span>
-      <span>Independent consultant, not affiliated with ServiceNow</span>
+      <span>Personal site. Views are my own and not affiliated with ServiceNow</span>
     </footer>
   )
 }

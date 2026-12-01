@@ -12,15 +12,16 @@ export default function About() {
           height="568"
         />
         <div>
-          <h2>Just me, on purpose.</h2>
+          <h2>A bit about me.</h2>
           <p>
-            I’m Lachie, a ServiceNow consultant who got tired of seeing good implementations turn
-            into frustrating ones. Working solo means every client gets my full attention, and
-            every decision has a person behind it.
+            I’m Lachie, a ServiceNow developer on an in-house platform team. I like the whole
+            job: understanding the problem, building something clean, and sticking around to make
+            sure it actually helps the people using it.
           </p>
           <p>
-            Replace this paragraph with your own story: your years on the platform, the industries
-            you know, and what made you start out on your own.
+            Replace this paragraph with your own story: how you got into ServiceNow, how long
+            you have been on the platform, the modules you know best, any certifications (CSA,
+            CAD and so on) and something you are proud of building.
           </p>
         </div>
       </div>

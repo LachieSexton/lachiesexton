@@ -31,10 +31,11 @@ export default function Lifecycle() {
   return (
     <section id="lifecycle" className="lifecycle">
       <div className="intro">
-        <h2>Why the whole lifecycle matters.</h2>
+        <h2>How I deliver a change.</h2>
         <p>
           Most ServiceNow problems don’t come from one bad decision. They come from a stage
-          somebody skipped. Pick a stage to see why it matters and how I handle it.
+          somebody skipped. Every change I work on goes through all six. Pick one to see why it
+          matters and what I do.
         </p>
       </div>
 
@@ -90,7 +91,7 @@ export default function Lifecycle() {
         </div>
 
         <div className="lc-foot">
-          <p className="lc-get"><strong>You get:</strong> {stage.youGet}</p>
+          <p className="lc-get"><strong>What it leaves behind:</strong> {stage.youGet}</p>
           <button className="btn" type="button" onClick={() => select(nextIndex)}>
             {active === last ? `Round again: ${nextStage.name}` : `Next: ${nextStage.name}`}
           </button>
