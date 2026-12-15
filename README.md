@@ -1,4 +1,4 @@
-# Lachie Sexton — ServiceNow consulting site
+# Lachie Sexton - ServiceNow Developer
 
 A small React site built with Vite.
 
