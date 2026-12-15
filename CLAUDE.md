@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Single-page portfolio site for Lachie Sexton, a ServiceNow developer. React 19 + Vite 6, plain JSX (no TypeScript), no router, no CSS framework, no lint setup. Unit tests use Vitest + React Testing Library (see Testing).
+Single-page portfolio site for Lachie Sexton, a ServiceNow developer. React 19 + Vite 6, plain JSX (no TypeScript), no router, no CSS framework. ESLint 9 (flat config, `eslint.config.js`) and Prettier (`.prettierrc.json`; `src/styles.css` is ignored to keep its dense one-line rules). Unit tests use Vitest + React Testing Library (see Testing).
 
 ## Design priorities
 
@@ -18,34 +18,34 @@ The colours below are what `src/styles.css` uses today. Always reuse them. **Ask
 
 ### Brand palette
 
-| Name | Hex | Token |
-| --- | --- | --- |
-| Bone | `#DED3BF` | `--bone`, `--bg`, `--door-arch` |
-| Harvest Gold | `#E2C185` | `--gold` |
-| Raw Sienna | `#CC7952` | `--sienna`, `--door-bg` |
-| Rust | `#8B3E31` | `--rust`, `--accent` |
-| Charcoal | `#474344` | `--charcoal`, `--band` |
+| Name         | Hex       | Token                           |
+| ------------ | --------- | ------------------------------- |
+| Bone         | `#DED3BF` | `--bone`, `--bg`, `--door-arch` |
+| Harvest Gold | `#E2C185` | `--gold`                        |
+| Raw Sienna   | `#CC7952` | `--sienna`, `--door-bg`         |
+| Rust         | `#8B3E31` | `--rust`, `--accent`            |
+| Charcoal     | `#474344` | `--charcoal`, `--band`          |
 
 ### Tokens (`:root` in `styles.css`)
 
-| Token | Hex | Use for |
-| --- | --- | --- |
-| `--bg` | `#DED3BF` | Page background and sticky header (Bone). Never white. |
-| `--ink` | `#2F2B28` | Headings, nav, default text (9.5:1 on Bone) |
-| `--body` | `#4F4740` | Hero lede |
-| `--muted` | `#4F4740` | Intro paragraphs, lifecycle copy, contact text, footer |
-| `--subtle` | `#5E5245` | Small print such as hero credentials (5.1:1 on Bone; don't go lighter) |
-| `--rust` | `#8B3E31` | Eyebrow labels, link and nav hover (5.0:1 on Bone) |
-| `--accent` | `#8B3E31` | Primary button fill, focus outline |
-| `--accent-ink` / `--offwhite` | `#FBF6EC` | Text on primary buttons |
-| `--surface` | `#F3ECDF` | Light panels: lifecycle tabs and panel, contact box |
-| `--gold` | `#E2C185` | Decorative fills: first service card, selected lifecycle tab, avatar ring, cert dots; gold headings on dark surfaces |
-| `--sienna` | `#CC7952` | Decorative: second service card, lifecycle rule and bullets |
-| `--band` | `#474344` | Approach band background (Charcoal) |
-| `--band-ink` | `#EFE4D2` | Text on the Approach band |
-| `--divider` | `#C9BB9F` | Hairline borders (nav bottom border) |
-| `--door-bg` | `#CC7952` | Entrance screen background |
-| `--door-arch` | `#DED3BF` | Entrance doorway arch |
+| Token                         | Hex       | Use for                                                                                                              |
+| ----------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------- |
+| `--bg`                        | `#DED3BF` | Page background and sticky header (Bone). Never white.                                                               |
+| `--ink`                       | `#2F2B28` | Headings, nav, default text (9.5:1 on Bone)                                                                          |
+| `--body`                      | `#4F4740` | Hero lede                                                                                                            |
+| `--muted`                     | `#4F4740` | Intro paragraphs, lifecycle copy, contact text, footer                                                               |
+| `--subtle`                    | `#5E5245` | Small print such as hero credentials (5.1:1 on Bone; don't go lighter)                                               |
+| `--rust`                      | `#8B3E31` | Eyebrow labels, link and nav hover (5.0:1 on Bone)                                                                   |
+| `--accent`                    | `#8B3E31` | Primary button fill, focus outline                                                                                   |
+| `--accent-ink` / `--offwhite` | `#FBF6EC` | Text on primary buttons                                                                                              |
+| `--surface`                   | `#F3ECDF` | Light panels: lifecycle tabs and panel, contact box                                                                  |
+| `--gold`                      | `#E2C185` | Decorative fills: first service card, selected lifecycle tab, avatar ring, cert dots; gold headings on dark surfaces |
+| `--sienna`                    | `#CC7952` | Decorative: second service card, lifecycle rule and bullets                                                          |
+| `--band`                      | `#474344` | Approach band background (Charcoal)                                                                                  |
+| `--band-ink`                  | `#EFE4D2` | Text on the Approach band                                                                                            |
+| `--divider`                   | `#C9BB9F` | Hairline borders (nav bottom border)                                                                                 |
+| `--door-bg`                   | `#CC7952` | Entrance screen background                                                                                           |
+| `--door-arch`                 | `#DED3BF` | Entrance doorway arch                                                                                                |
 
 Defined but currently unused: `--charcoal`, `--phase-hover`, `--rule`.
 
@@ -53,16 +53,16 @@ Defined but currently unused: `--charcoal`, `--phase-hover`, `--rule`.
 
 These dark-surface colours are written directly in the `.code-card*`, `.tk-*` and `.certs` rules. Reuse these exact values; if you touch them, consider promoting them to tokens.
 
-| Hex | Use |
-| --- | --- |
-| `#2B241F` | Code card and certifications strip background |
-| `#3D332C` | Code card header border, type pill background |
-| `#EDE3D2` | Default code text, cert strip text |
-| `#CDBFA9` | Code file name, cert issuer text |
-| `#A8977F` | Code comments |
+| Hex       | Use                                                                  |
+| --------- | -------------------------------------------------------------------- |
+| `#2B241F` | Code card and certifications strip background                        |
+| `#3D332C` | Code card header border, type pill background                        |
+| `#EDE3D2` | Default code text, cert strip text                                   |
+| `#CDBFA9` | Code file name, cert issuer text                                     |
+| `#A8977F` | Code comments                                                        |
 | `#E2C185` | Code strings, type pill text, active carousel dot (same as `--gold`) |
-| `#E59B82` | Code keywords |
-| `#5A4C41` | Inactive carousel dots |
+| `#E59B82` | Code keywords                                                        |
+| `#5A4C41` | Inactive carousel dots                                               |
 
 Text on coloured cards: `#2B2627` on the gold and sienna service cards, `#F6EEDF` on the rust card, `#2E2A2B` on the selected gold lifecycle tab.
 
@@ -95,6 +95,8 @@ npm run preview   # serve the built dist/
 npm test          # run the unit tests once
 npm run test:watch
 npm run coverage  # tests + coverage report; fails if any metric drops below 90%
+npm run lint      # ESLint
+npm run format    # Prettier, writes changes (format:check only checks)
 ```
 
 Append any hash (e.g. `http://localhost:5173/#home`) to skip the entrance screen while developing.

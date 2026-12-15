@@ -23,7 +23,9 @@ describe('CodeCard', () => {
 
   it('highlights comments, strings and keywords without changing the text', () => {
     const { container } = render(<CodeCard />)
-    expect(container.querySelector('.tk-comment')).toHaveTextContent('// Small, readable, easy to test.')
+    expect(container.querySelector('.tk-comment')).toHaveTextContent(
+      '// Small, readable, easy to test.',
+    )
     const strings = [...container.querySelectorAll('.tk-string')].map((n) => n.textContent)
     expect(strings).toContain("'sys_user_grmember'")
     const keywords = [...container.querySelectorAll('.tk-keyword')].map((n) => n.textContent)
@@ -44,7 +46,8 @@ describe('CodeCard', () => {
     expect(container.querySelector('.code-body')).not.toHaveClass('fading')
     expect(fileName(container)).toBe(snippets[1].name)
 
-    for (let i = 2; i <= snippets.length; i++) act(() => vi.advanceTimersByTime(ROTATE_MS + FADE_MS))
+    for (let i = 2; i <= snippets.length; i++)
+      act(() => vi.advanceTimersByTime(ROTATE_MS + FADE_MS))
     expect(pressed()).toBe(0)
     expect(fileName(container)).toBe(snippets[0].name)
   })

@@ -10,7 +10,11 @@ function highlight(code) {
   return code.split('\n').map((line, i) => {
     const parts = []
     if (line.trimStart().startsWith('//')) {
-      parts.push(<span key="c" className="tk-comment">{line}</span>)
+      parts.push(
+        <span key="c" className="tk-comment">
+          {line}
+        </span>,
+      )
     } else {
       let last = 0
       for (const match of line.matchAll(TOKENS)) {
@@ -18,23 +22,30 @@ function highlight(code) {
         parts.push(
           <span key={match.index} className={match[1] ? 'tk-string' : 'tk-keyword'}>
             {match[0]}
-          </span>
+          </span>,
         )
         last = match.index + match[0].length
       }
       parts.push(line.slice(last))
     }
-    return <span key={i}>{parts}{'\n'}</span>
+    return (
+      <span key={i}>
+        {parts}
+        {'\n'}
+      </span>
+    )
   })
 }
 
 function prefersReducedMotion() {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return (
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 }
 
 export default function CodeCard() {
-  const [shown, setShown] = useState(0)    // the snippet on screen
-  const [active, setActive] = useState(0)  // the snippet we are moving to (drives the dots)
+  const [shown, setShown] = useState(0) // the snippet on screen
+  const [active, setActive] = useState(0) // the snippet we are moving to (drives the dots)
   const [fading, setFading] = useState(false)
   const [paused, setPaused] = useState(false)
   const [reduced, setReduced] = useState(prefersReducedMotion)

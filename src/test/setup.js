@@ -6,11 +6,15 @@ import { cleanup } from '@testing-library/react'
 const listeners = new Set()
 export const reducedMotion = {
   matches: false,
-  emit() { listeners.forEach((fn) => fn()) },
+  emit() {
+    listeners.forEach((fn) => fn())
+  },
 }
 
 window.matchMedia = (query) => ({
-  get matches() { return query.includes('reduce') && reducedMotion.matches },
+  get matches() {
+    return query.includes('reduce') && reducedMotion.matches
+  },
   media: query,
   addEventListener: (_type, fn) => listeners.add(fn),
   removeEventListener: (_type, fn) => listeners.delete(fn),

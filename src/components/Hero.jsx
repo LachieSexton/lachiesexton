@@ -12,8 +12,12 @@ export default function Hero() {
             shortcuts, just ServiceNow work that’s built to last.
           </p>
           <div className="actions">
-            <a className="btn btn-lg" href="#services">See my work</a>
-            <a className="text" href="#approach">How I work →</a>
+            <a className="btn btn-lg" href="#services">
+              See my work
+            </a>
+            <a className="text" href="#approach">
+              How I work →
+            </a>
           </div>
           <p className="creds">6 ServiceNow certifications · ITSM, GRC &amp; Security</p>
         </div>

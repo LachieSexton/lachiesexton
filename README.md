@@ -16,13 +16,13 @@ refreshes every time you save a file.
 
 ## Where things live
 
-| What you want to change | File |
-| --- | --- |
-| Your email, name, "What I work on", the lifecycle and "How I work" points | `src/content.js` |
-| The "Hey, I'm Lachie" entrance | `src/components/Entrance.jsx` |
-| Headline and intro text | `src/components/Hero.jsx` |
-| Your about story | `src/components/About.jsx` |
-| Colours, fonts, spacing | `src/styles.css` (colours are at the very top) |
+| What you want to change                                                   | File                                           |
+| ------------------------------------------------------------------------- | ---------------------------------------------- |
+| Your email, name, "What I work on", the lifecycle and "How I work" points | `src/content.js`                               |
+| The "Hey, I'm Lachie" entrance                                            | `src/components/Entrance.jsx`                  |
+| Headline and intro text                                                   | `src/components/Hero.jsx`                      |
+| Your about story                                                          | `src/components/About.jsx`                     |
+| Colours, fonts, spacing                                                   | `src/styles.css` (colours are at the very top) |
 
 ## Tips
 

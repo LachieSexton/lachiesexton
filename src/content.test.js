@@ -22,7 +22,8 @@ describe('content', () => {
   it('every lifecycle stage has all its fields', () => {
     expect(unique(lifecycle, 'id')).toBe(true)
     for (const stage of lifecycle) {
-      for (const key of ['id', 'name', 'tagline', 'matters', 'youGet']) expect(stage[key]).toBeTruthy()
+      for (const key of ['id', 'name', 'tagline', 'matters', 'youGet'])
+        expect(stage[key]).toBeTruthy()
       expect(stage.how.length).toBeGreaterThan(0)
       expect(new Set(stage.how).size).toBe(stage.how.length)
     }

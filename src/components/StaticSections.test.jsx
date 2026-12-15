@@ -17,14 +17,19 @@ describe('Header', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' })
     expect(within(nav).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '#services')
     expect(within(nav).getByRole('link', { name: 'About' })).toHaveAttribute('href', '#about')
-    expect(within(nav).getByRole('link', { name: 'Get in touch' })).toHaveAttribute('href', '#contact')
+    expect(within(nav).getByRole('link', { name: 'Get in touch' })).toHaveAttribute(
+      'href',
+      '#contact',
+    )
   })
 })
 
 describe('Hero', () => {
   it('shows the headline, one primary button and the code card', () => {
     const { container } = render(<Hero />)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Honest advice. Quality work.')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Honest advice. Quality work.',
+    )
     expect(screen.getByRole('link', { name: 'See my work' })).toHaveAttribute('href', '#services')
     expect(screen.getByRole('link', { name: /How I work/ })).toHaveAttribute('href', '#approach')
     expect(container.querySelectorAll('.btn')).toHaveLength(1)
@@ -62,7 +67,10 @@ describe('About', () => {
 describe('Contact', () => {
   it('offers a mailto link with the site email', () => {
     render(<Contact />)
-    expect(screen.getByRole('link', { name: site.email })).toHaveAttribute('href', `mailto:${site.email}`)
+    expect(screen.getByRole('link', { name: site.email })).toHaveAttribute(
+      'href',
+      `mailto:${site.email}`,
+    )
   })
 })
 

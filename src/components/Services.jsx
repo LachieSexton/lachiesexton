@@ -6,8 +6,8 @@ export default function Services() {
       <div className="intro">
         <h2>What I work on.</h2>
         <p>
-          Day to day I design, build and look after ServiceNow for the people who rely on it.
-          These are the parts of the platform I spend most of my time in.
+          Day to day I design, build and look after ServiceNow for the people who rely on it. These
+          are the parts of the platform I spend most of my time in.
         </p>
       </div>
       <div className="services">
