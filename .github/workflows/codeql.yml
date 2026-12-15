@@ -1,0 +1,34 @@
+# Static security analysis of your JS/TS code and of these workflow files.
+# Public repos: free. Private repos: needs GitHub Advanced Security (see docs/CI-CD.md).
+
+name: CodeQL
+
+on:
+  # Same triggers as ci.yml: every PR, plus merges into long-lived branches.
+  pull_request:
+  push:
+    branches: [main, dev]
+  schedule:
+    - cron: "0 20 * * 0" # weekly, Monday ~7am Melbourne time
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: CodeQL analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript, actions
+          queries: security-extended
+
+      - uses: github/codeql-action/analyze@v4

@@ -16,9 +16,9 @@ export default function Entrance({ open, onEnter }) {
     >
       <div className="door">
         <div className="greet">Hey, I’m Lachie.</div>
-        <p className="lead">An independent ServiceNow consultant.</p>
+        <p className="lead">A ServiceNow developer.</p>
         <button ref={buttonRef} className="btn" type="button" onClick={onEnter}>
-          Get started
+          Come on in
         </button>
       </div>
     </div>

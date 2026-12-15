@@ -1,0 +1,325 @@
+# CI/CD for the personal website.
+#
+# Pull request (into any branch) -> quality + dependency + secret + Snyk checks -> Vercel preview -> Lighthouse
+# Push to dev  -> quality + dependency + secret + Snyk checks (no deploy)
+# Push to main -> quality + dependency + secret + Snyk checks -> Vercel production -> smoke test
+#
+# Nothing deploys unless every check job passes.
+# Setup steps (secrets, branch protection, Vercel settings): docs/CI-CD.md
+
+name: CI/CD
+
+on:
+  # Every pull request, whatever branch it targets, is checked before it can merge.
+  pull_request:
+  # Every merge into a long-lived branch is checked again once it lands.
+  # Add new long-lived branches here; feature-branch pushes are covered by their PR.
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+# Least privilege by default; jobs ask for more only where they need it.
+permissions:
+  contents: read
+
+# One run per PR/branch; a new push to a PR cancels the stale run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  # ---------------------------------------------------------------- checks
+
+  quality:
+    name: Lint, test & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # The standard: every repo must define these scripts. Fails loudly rather
+      # than silently skipping a check that was never set up.
+      - name: Check required npm scripts exist
+        run: |
+          node -e '
+            const s = require("./package.json").scripts || {};
+            const missing = ["lint", "format:check", "build"].filter(k => !s[k]);
+            if (missing.length) {
+              console.error("::error::Missing npm scripts in package.json: " + missing.join(", "));
+              process.exit(1);
+            }
+          '
+
+      # npm ci = exact install from package-lock.json; fails if the lockfile is
+      # missing or out of sync with package.json.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Type-check
+        run: npm run typecheck --if-present
+
+      - name: Unit tests
+        run: npm run test --if-present
+
+      - name: Build
+        run: npm run build
+
+  dependencies:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # dependency-review posts a summary on failure
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # --ignore-scripts: don't run third-party install scripts just to audit them.
+      - name: Install dependencies (no install scripts)
+        run: npm ci --ignore-scripts
+
+      - name: Verify registry signatures and provenance
+        run: npm audit signatures
+
+      - name: Audit production dependencies (blocks on high/critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit all dependencies (report only)
+        run: npm audit --audit-level=moderate || echo "::warning::npm audit found issues in dev dependencies - see log above"
+
+      # Blocks a PR that *adds* a vulnerable dependency.
+      # Public repos: free. Private repos: needs GitHub Advanced Security (see docs).
+      - name: Review dependency changes in this PR
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # gitleaks comments on the offending line
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # scan full history, not just the last commit
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  snyk:
+    name: Snyk scan
+    # Fork PRs can't see SNYK_TOKEN, so skip them (same rule as deploys).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write # upload results to the GitHub Security tab
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Snyk CLI
+        uses: snyk/actions/setup@master
+
+      # Both scans run even if the first one finds something, so you see
+      # everything in one go. The last step decides pass/fail.
+      - name: Snyk Open Source (dependency vulnerabilities)
+        id: oss
+        continue-on-error: true
+        run: snyk test --severity-threshold=high --sarif-file-output=snyk-open-source.sarif
+
+      - name: Snyk Code (static analysis of your source)
+        id: code
+        continue-on-error: true
+        run: snyk code test --severity-threshold=high --sarif-file-output=snyk-code.sarif
+
+      # On main: send a dependency snapshot to Snyk so it emails you if a new
+      # vulnerability is disclosed later, even when you aren't pushing code.
+      - name: Snyk monitor (main only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        continue-on-error: true
+        run: snyk monitor --project-name="${{ github.repository }}"
+
+      # Security tab upload needs GitHub Advanced Security on private repos,
+      # so it only runs for public repos. The artifact below works for both.
+      - name: Upload Snyk Open Source results to GitHub Security tab
+        if: always() && !github.event.repository.private && hashFiles('snyk-open-source.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: snyk-open-source.sarif
+          category: snyk-open-source
+
+      - name: Upload Snyk Code results to GitHub Security tab
+        if: always() && !github.event.repository.private && hashFiles('snyk-code.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: snyk-code.sarif
+          category: snyk-code
+
+      - name: Save Snyk reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snyk-reports
+          path: "*.sarif"
+          if-no-files-found: ignore
+
+      - name: Fail if Snyk found high or critical issues
+        if: steps.oss.outcome == 'failure' || steps.code.outcome == 'failure'
+        run: |
+          echo "::error::Snyk found high/critical issues (open source: ${{ steps.oss.outcome }}, code: ${{ steps.code.outcome }}). See the scan output above."
+          exit 1
+
+  # ---------------------------------------------------------------- preview
+
+  deploy-preview:
+    name: Deploy preview
+    needs: [quality, dependencies, secrets, snyk]
+    # Skip PRs from forks - they can't (and shouldn't) see your Vercel token.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # to comment the preview URL
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel preview settings
+        run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build for Vercel
+        run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy to Vercel (preview)
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment preview URL on the PR
+        uses: actions/github-script@v7
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        with:
+          script: |
+            const marker = '<!-- vercel-preview -->';
+            const body = `${marker}\n**Preview deployed:** ${process.env.PREVIEW_URL}\n\nCommit: ${context.sha.substring(0, 7)}`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+  lighthouse:
+    name: Lighthouse (performance & accessibility)
+    needs: deploy-preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Add more pages to `urls` as the site grows (one per line).
+      - uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            ${{ needs.deploy-preview.outputs.url }}
+          configPath: ./lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+
+  # ------------------------------------------------------------- production
+
+  deploy-production:
+    name: Deploy production
+    needs: [quality, dependencies, secrets, snyk]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Never cancel a production deploy halfway; queue them instead.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel production settings
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build for Vercel (production)
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy to Vercel (production)
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Production: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for i in 1 2 3 4 5; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' "$URL")
+            echo "Attempt $i: HTTP $status"
+            if [ "$status" = "200" ]; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::Production site did not return HTTP 200"
+          exit 1

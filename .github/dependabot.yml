@@ -1,0 +1,33 @@
+# Weekly dependency update PRs. Each PR runs through the full CI pipeline,
+# so you only merge updates that build, lint and pass Lighthouse.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: Australia/Melbourne
+    open-pull-requests-limit: 5
+    # Wait a few days after a release before proposing it - brand-new versions
+    # are where most npm supply-chain attacks land.
+    cooldown:
+      default-days: 3
+    groups:
+      # One PR for all minor/patch bumps instead of one per package.
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Keeps the action versions in .github/workflows up to date too.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: Australia/Melbourne
+    groups:
+      actions:
+        patterns: ["*"]

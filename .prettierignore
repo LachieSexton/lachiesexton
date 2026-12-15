@@ -1,0 +1,14 @@
+# Build output and generated files
+dist
+coverage
+.vercel
+node_modules
+
+# Lockfiles
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lockb
+
+# Hand-formatted on purpose: dense one-line rules (see CLAUDE.md)
+src/styles.css

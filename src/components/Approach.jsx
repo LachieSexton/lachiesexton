@@ -6,7 +6,10 @@ export default function Approach() {
       <div className="wrap">
         <div className="intro">
           <h2>How I work</h2>
-          <p>Software only helps if people use it. These are the habits I keep on every project.</p>
+          <p>
+            Software only helps if people use it. These are the habits I bring to every piece of
+            work, and to the team around it.
+          </p>
         </div>
         <div className="principles">
           {principles.map((item) => (
