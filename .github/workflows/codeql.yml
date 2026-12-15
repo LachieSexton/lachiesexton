@@ -4,10 +4,10 @@
 name: CodeQL
 
 on:
+  # Same triggers as ci.yml: every PR, plus merges into long-lived branches.
   pull_request:
-    branches: [main]
   push:
-    branches: [main]
+    branches: [main, dev]
   schedule:
     - cron: "0 20 * * 0" # weekly, Monday ~7am Melbourne time
 

@@ -1,6 +1,7 @@
 # CI/CD for the personal website.
 #
-# Pull request -> quality + dependency + secret + Snyk checks -> Vercel preview -> Lighthouse
+# Pull request (into any branch) -> quality + dependency + secret + Snyk checks -> Vercel preview -> Lighthouse
+# Push to dev  -> quality + dependency + secret + Snyk checks (no deploy)
 # Push to main -> quality + dependency + secret + Snyk checks -> Vercel production -> smoke test
 #
 # Nothing deploys unless every check job passes.
@@ -9,10 +10,12 @@
 name: CI/CD
 
 on:
+  # Every pull request, whatever branch it targets, is checked before it can merge.
   pull_request:
-    branches: [main]
+  # Every merge into a long-lived branch is checked again once it lands.
+  # Add new long-lived branches here; feature-branch pushes are covered by their PR.
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 # Least privilege by default; jobs ask for more only where they need it.

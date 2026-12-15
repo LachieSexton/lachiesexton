@@ -3,14 +3,15 @@
 GitHub Actions builds and checks every change. Only code that passes every check gets deployed to Vercel.
 
 ```
-Pull request ─► Lint · Format · Types · Tests · Build ─┐
-               Dependency audit (npm audit, review)  ├─► Vercel preview ─► Lighthouse
-               Secret scan (gitleaks)                ─┤        (URL commented on PR)
-               Snyk Open Source + Snyk Code          ─┘
+Pull request    ─► Lint · Format · Types · Tests · Build ─┐
+(into any branch)  Dependency audit (npm audit, review)  ├─► Vercel preview ─► Lighthouse
+                   Secret scan (gitleaks)                ─┤        (URL commented on PR)
+                   Snyk Open Source + Snyk Code          ─┘
 
-Merge to main ─► same checks ─► Vercel production ─► Smoke test (HTTP 200)
+Merge to dev    ─► same checks (no deploy)
+Merge to main   ─► same checks ─► Vercel production ─► Smoke test (HTTP 200)
 
-Also: CodeQL security scan (PRs, main, weekly) · Dependabot update PRs (weekly)
+Also: CodeQL security scan (every PR, dev, main, weekly) · Dependabot update PRs (weekly)
 ```
 
 ## What gets checked, and why
@@ -98,9 +99,11 @@ Commit `package-lock.json`, and make sure `.vercel` is in `.gitignore`.
 
 **Ignoring a false positive:** for a dependency issue, run `npx snyk ignore --id=<SNYK-ID> --reason="..." --expiry=YYYY-MM-DD` and commit the `.snyk` file it creates. Snyk Code findings are ignored in the Snyk web app.
 
-### 5. Protect main (this makes the checks a real gate)
+### 5. Protect main and dev (this makes the checks a real gate)
 
-GitHub repo → Settings → Rules → Rulesets → New branch ruleset, target `main`:
+The workflows run on every pull request, but only a ruleset stops a failing PR from being merged.
+
+GitHub repo → Settings → Rules → Rulesets → New branch ruleset, targets `main` and `dev`:
 
 - ✅ Require a pull request before merging (approvals: 0 is fine solo)
 - ✅ Require status checks to pass. Add: `Lint, test & build`, `Dependency audit`, `Secret scan`, `Snyk scan`, `Lighthouse (performance & accessibility)`, `CodeQL analysis`
@@ -129,10 +132,11 @@ Snyk, npm audit, Dependabot, gitleaks and everything else keep working on privat
 
 ## Day-to-day workflow
 
-1. `git checkout -b my-change` → commit → push → open a PR.
+1. `git checkout -b my-change` → commit → push → open a PR into `dev`.
 2. The checks run, and a preview URL gets posted on the PR. Click it and look.
-3. When everything is green, merge, and production deploys automatically.
-4. On Mondays, merge Dependabot's update PRs if they pass.
+3. When everything is green, merge into `dev`. The checks run again on `dev`.
+4. When `dev` is ready to go live, open a PR from `dev` into `main`. It's checked once more, and merging deploys production automatically.
+5. On Mondays, merge Dependabot's update PRs if they pass. (Dependabot opens them against `main`.)
 
 Run the same checks locally before pushing:
 
